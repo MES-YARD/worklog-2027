@@ -756,4 +756,413 @@
               <span>↻ ซิงค์จากชีท</span>
             </button>
             <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
-              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M
+              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              <span>นำเข้า CSV</span>
+              <input type="file" accept=".csv" class="hidden" onchange="importCSV(event)">
+            </label>
+            <button type="button" onclick="exportCSV()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span>ส่งออก CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <div class="sm:col-span-6 relative">
+            <input type="text" id="historySearch" oninput="renderHistory()" placeholder="ค้นหา ID, รหัสพนักงาน, ชื่อ, พื้นที่, รายละเอียด..."
+              class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+          <div class="sm:col-span-3">
+            <select id="historyTypeFilter" onchange="renderHistory()"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-brand-500 outline-none text-sm">
+              <option value="ALL">ทุกประเภทงาน</option>
+              <option value="งาน 5 ส">งาน 5 ส</option>
+              <option value="ข้อเสนอแนะ">ข้อเสนอแนะ</option>
+              <option value="ค้นหาจุดเสี่ยง">ค้นหาจุดเสี่ยง</option>
+              <option value="แจ้งจุดรั่ว">แจ้งจุดรั่ว</option>
+              <option value="งานพิเศษ">งานพิเศษ (+0.1 คะแนน)</option>
+              <option value="งานอื่นๆ">งานอื่นๆ</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3">
+            <select id="historyEmpFilter" onchange="renderHistory()"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-brand-500 outline-none text-sm">
+              <option value="ALL">พนักงานทุกคน</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Records List -->
+        <div id="historyList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: SUMMARY DASHBOARD ==================== -->
+    <section id="view-dashboard" class="hidden fade-in space-y-5">
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+          <div class="text-xs font-medium text-slate-500">รายการบันทึกทั้งหมด</div>
+          <div id="dashTotalRecords" class="text-2xl font-bold text-slate-900 mt-1">0</div>
+          <div class="text-[11px] text-brand-600 mt-1">รายการในระบบ</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+          <div class="text-xs font-medium text-slate-500">เวลารวมงาน 5 ส</div>
+          <div id="dashTotalMinutes" class="text-2xl font-bold text-emerald-600 mt-1">0</div>
+          <div class="text-[11px] text-slate-500 mt-1">นาทีสะสมทั้งหมด</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+          <div class="text-xs font-medium text-slate-500">ข้อเสนอแนะ & จุดเสี่ยง</div>
+          <div id="dashSuggestRiskCount" class="text-2xl font-bold text-amber-600 mt-1">0</div>
+          <div class="text-[11px] text-slate-500 mt-1">เรื่องที่แจ้งเข้ามา</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+          <div class="text-xs font-medium text-slate-500">แจ้งจุดรั่วทั้งหมด</div>
+          <div id="dashLeakCount" class="text-2xl font-bold text-rose-600 mt-1">0</div>
+          <div class="text-[11px] text-slate-500 mt-1">จุดที่ตรวจพบ</div>
+        </div>
+        <div class="col-span-2 lg:col-span-1 bg-gradient-to-br from-purple-50 to-white rounded-2xl p-4 border border-purple-200 shadow-xs">
+          <div class="text-xs font-semibold text-purple-700">⭐ คะแนนงานพิเศษรวม</div>
+          <div id="dashSpecialScore" class="text-2xl font-bold text-purple-800 mt-1">0.0</div>
+          <div class="text-[11px] text-purple-600 mt-1">คะแนน (+0.1 / ครั้ง)</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-3">
+          <h3 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">สัดส่วนตามประเภทงาน</h3>
+          <div id="dashTypeBreakdown" class="space-y-3"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-3">
+          <h3 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">ผู้บันทึกข้อมูลสูงสุด (Top 5)</h3>
+          <div id="dashTopEmployees" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL: RECORD DETAIL ==================== -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-xl overflow-hidden fade-in">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-slate-50">
+        <div>
+          <span class="text-xs text-slate-500">รายละเอียดรายการ</span>
+          <h3 id="detailModalTitle" class="text-sm font-bold text-slate-900 font-mono"></h3>
+        </div>
+        <button type="button" onclick="closeDetailModal()" class="w-8 h-8 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div id="detailModalBody" class="p-5 overflow-y-auto space-y-4 text-sm"></div>
+      <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex justify-end gap-2">
+        <button type="button" onclick="closeDetailModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DELETE CONFIRMATION ==================== -->
+  <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4 fade-in">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center font-bold text-lg shrink-0">!</div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">ยืนยันการลบข้อมูล</h3>
+          <p class="text-xs text-slate-500 mt-0.5">รายการ ID: <span id="deleteModalId" class="font-mono font-semibold text-slate-700"></span> จะถูกลบออกจากประวัติ</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">ยกเลิก</button>
+        <button type="button" onclick="confirmDelete()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">ยืนยันลบ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: GOOGLE SHEET SYNC (NO LOGIN REQUIRED) ==================== -->
+  <div id="sheetModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-xl overflow-hidden fade-in">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-slate-50">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">เชื่อมต่อ Google Sheet (ไม่ต้องล็อคอิน Google)</h3>
+          <p class="text-xs text-slate-500">ส่งข้อมูลเข้าชีทจริงอัตโนมัติ และซิงค์รายการงานพิเศษข้ามเครื่องทุก 20 วินาที</p>
+        </div>
+        <button type="button" onclick="closeSheetModal()" class="w-8 h-8 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
+        <div class="space-y-1.5">
+          <label for="gasWebAppUrl" class="block text-xs font-semibold text-slate-700">Google Apps Script Web App URL</label>
+          <div class="flex gap-2">
+            <input type="url" id="gasWebAppUrl" placeholder="https://script.google.com/macros/s/...../exec"
+              class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-xs font-mono">
+            <button type="button" onclick="saveGasUrl()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shrink-0">บันทึก URL</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="syncFromGoogleSheet(false)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+            ↻ ดึงข้อมูลล่าสุดจาก Google Sheet
+          </button>
+          <button type="button" onclick="copyAppsScriptCode()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">
+            📋 คัดลอกโค้ด Apps Script
+          </button>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2 text-xs text-slate-700">
+          <div class="font-bold text-slate-900">วิธีตั้งค่าใน Google Sheet เพื่อให้ซิงค์งานพิเศษข้ามเครื่องได้:</div>
+          <ol class="list-decimal list-inside space-y-1 text-slate-600">
+            <li>เปิด Google Sheet → เมนู <strong>ส่วนขยาย (Extensions) > Apps Script</strong></li>
+            <li>ลบโค้ดเดิมออกทั้งหมด แล้ววางโค้ดด้านล่างนี้ลงไปจากนั้นกดบันทึก (Ctrl + S)</li>
+            <li>กดปุ่ม <strong>ทำให้ใช้งานได้ (Deploy) > จัดการการทำให้ใช้งานได้ (Manage deployments)</strong> → คลิกไอคอน <strong>รูปดินสอ</strong></li>
+            <li>ตรงช่องเวอร์ชันเลือก <strong>เวอร์ชันใหม่ (New version)</strong> ตรวจสอบสิทธิ์เป็น <strong>ตัวฉันเอง (Me)</strong> และ <strong>ทุกคน (Anyone)</strong> แล้วกด <strong>Deploy</strong></li>
+          </ol>
+          <textarea id="appsScriptCodeBox" readonly rows="8"
+            class="w-full p-2.5 rounded-lg bg-slate-900 text-emerald-300 font-mono text-[11px] outline-none"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 pointer-events-none flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    // 1. รายชื่อพนักงานทั้งหมด 32 คน
+    const EMPLOYEES = [
+      // ทีม A
+      { code: 'W16188', name: 'นายสราวุธ สร้อยตา', team: 'ทีม A', phone: '095-5859666' },
+      { code: 'W15180', name: 'นายไพทูลย์ สาผุยคำ', team: 'ทีม A', phone: '080-1927791' },
+      { code: 'W15197', name: 'นายสุธรรม แก้วสังข์', team: 'ทีม A', phone: '098-4090643' },
+      { code: 'W16085', name: 'นายสรายุทธ ยวาสนา', team: 'ทีม A', phone: '083-9164863' },
+      { code: 'W16148', name: 'นายจักตราวุธ แก้วเกษดี', team: 'ทีม A', phone: '064-9406822' },
+      { code: 'W16104', name: 'นายอิสพงษ์ จำรัสแนว', team: 'ทีม A', phone: '064-5601150' },
+      { code: 'W17044', name: 'นายสถิต มั่งคั่ง', team: 'ทีม A', phone: '095-3321570' },
+      { code: 'W15177', name: 'นายฤทธิรน เจาะดี', team: 'ทีม A', phone: '095-7235690' },
+      { code: 'W16184', name: 'นายณัทพัฒน์ บันลือทรัพย์', team: 'ทีม A', phone: '062-2100272' },
+      { code: 'W26014', name: 'นายนฤพนธ์ พานิชย์', team: 'ทีม A', phone: '093-3657949' },
+      // ทีม B
+      { code: 'W16077', name: 'นายไกรฤกษ์ ทองมา', team: 'ทีม B', phone: '094-9409222' },
+      { code: 'W16042', name: 'นายมนตรี กองอาสา', team: 'ทีม B', phone: '096-0348919' },
+      { code: 'W15182', name: 'นายชิราวุธ ผุดผ่อง', team: 'ทีม B', phone: '089-5043801' },
+      { code: 'W16128', name: 'นายณัฐพงษ์ โถนสูงเนิน', team: 'ทีม B', phone: '092-9136384' },
+      { code: 'W16170', name: 'นายอาทิตย์ วงษ์ผา', team: 'ทีม B', phone: '092-3204939' },
+      { code: 'W17043', name: 'นายวันเฉลิม วงษ์เตชะ', team: 'ทีม B', phone: '091-6810807' },
+      { code: 'W19055', name: 'นายวิริยะ สวาศรี', team: 'ทีม B', phone: '085-5187971' },
+      { code: 'W21031', name: 'นายพงษ์ศักดิ์ คงแดงดี', team: 'ทีม B', phone: '094-9144739' },
+      { code: 'W16183', name: 'นายวีระพันธ์ คุณเลิศ', team: 'ทีม B', phone: '061-5523998' },
+      { code: 'W26015', name: 'นายปิยนนท์ ภูจอมจิต', team: 'ทีม B', phone: '090-3264365' },
+      // ทีม C
+      { code: 'W16151', name: 'นายพงษ์พิษณุ ดอกสน', team: 'ทีม C', phone: '080-2981139' },
+      { code: 'W20024', name: 'นายเดชสิทธิ์ โกสุม', team: 'ทีม C', phone: '093-3575092' },
+      { code: 'W15185', name: 'นายเสฎวุธ แสงคำ', team: 'ทีม C', phone: '089-0880946' },
+      { code: 'W15196', name: 'นายอำพล เสมามิ่ง', team: 'ทีม C', phone: '088-5244491' },
+      { code: 'W17053', name: 'นายศักดิ์สิทธิ์ ปัดไธสง', team: 'ทีม C', phone: '088-7990429' },
+      { code: 'W21021', name: 'นายสุวินัย ศรีพรมมา', team: 'ทีม C', phone: '093-5242299' },
+      { code: 'W24002', name: 'นายพยุงศักดิ์ ผลาลาภ', team: 'ทีม C', phone: '098-5819256' },
+      { code: 'W15200', name: 'นายบัญญัติ กันการ', team: 'ทีม C', phone: '091-5900536' },
+      { code: 'W19025', name: 'นายกมลวัฒน์ ศรีมงคล', team: 'ทีม C', phone: '092-8206074' },
+      { code: 'W21024', name: 'นายทรงวุฒิ เค็นเพ็ง', team: 'ทีม C', phone: '093-2752355' },
+      // หัวหน้างาน / ส่วนกลาง
+      { code: 'W15175', name: 'นายเอรวัต เมฆี', team: 'หัวหน้างาน / ส่วนกลาง', phone: '086-6660187' },
+      { code: 'W16084', name: 'นายอุดมพล ทิยานันท์', team: 'หัวหน้างาน / ส่วนกลาง', phone: '-' }
+    ];
+
+    const WORK_TYPES = [
+      { id: 'งาน 5 ส', label: 'งาน 5 ส', desc: 'ทำความสะอาด/จัดระเบียบ', color: 'emerald', icon: '✨' },
+      { id: 'ข้อเสนอแนะ', label: 'ข้อเสนอแนะ', desc: 'จุดที่อยากให้แก้ไข/พัฒนา', color: 'brand', icon: '💡' },
+      { id: 'ค้นหาจุดเสี่ยง', label: 'ค้นหาจุดเสี่ยง', desc: 'จุดอันตราย / Near-Miss', color: 'amber', icon: '⚠️' },
+      { id: 'แจ้งจุดรั่ว', label: 'แจ้งจุดรั่ว', desc: 'บันทึกจุดรั่ว (ได้หลายจุด)', color: 'rose', icon: '💧' },
+      { id: 'งานพิเศษ', label: 'งานพิเศษ', desc: 'รับงาน & ส่งรูป (+0.1 คะแนน)', color: 'purple', icon: '⭐' },
+      { id: 'งานอื่นๆ', label: 'งานอื่นๆ', desc: 'งานทั่วไป / ตรวจสอบ', color: 'slate', icon: '📋' }
+    ];
+
+    const STORAGE_KEY = 'emp_work_records_v3';
+    const SPECIAL_TASKS_KEY = 'emp_special_tasks_v1';
+    const GAS_URL_KEY = 'emp_gas_webapp_url_v1';
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyQxSKokNSJ-QkqH_O-fv6h6wevM8JB9464Z1t0GmKm1khRZbEerk-9k57tbLDrSyKtcw/exec';
+
+    let records = [];
+    let specialTasks = [];
+    let specialScopePhotos = {};
+    let specialDonePhotos = {};
+    let selectedSpecialTaskId = null;
+    let specialFilterMode = 'open';
+    let currentPhotos = {};
+    let leakPoints = [];
+    let editingId = null;
+    let pendingDeleteId = null;
+    let isUploadingCloud = false;
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadRecordsFromStorage();
+      loadSpecialTasksFromStorage();
+      initEmployeeDropdowns();
+      initWorkTypeCards();
+      initQuickChips();
+      initPhotoSlots();
+      renderSpecialScopePhotoSlots();
+      renderSpecialDonePhotoSlots();
+      renderSpecialTasksList();
+      setDefaultDate();
+      document.getElementById('previewRecordId').textContent = generateRecordId();
+      selectWorkType('งาน 5 ส');
+      initSheetModalState();
+      renderHistory();
+      renderDashboard();
+
+      // ดึงข้อมูลล่าสุดจาก Google Sheet ทันทีเมื่อเปิดหน้าเว็บ และซิงค์ซ้ำทุก 20 วินาที
+      syncFromGoogleSheet(true);
+      setInterval(() => syncFromGoogleSheet(true), 20000);
+    });
+
+    function loadRecordsFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          records = JSON.parse(raw);
+        } else {
+          records = [];
+        }
+      } catch (e) {
+        records = [];
+      }
+      updateHistoryBadge();
+    }
+
+    function saveRecordsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      } catch (e) {
+        showToast('⚠️ พื้นที่จัดเก็บในเบราว์เซอร์เต็ม แนะนำให้ส่งออก CSV หรือเชื่อมต่อ Google Sheet');
+      }
+      updateHistoryBadge();
+    }
+
+    function updateHistoryBadge() {
+      document.getElementById('historyCountBadge').textContent = records.length;
+    }
+
+    // ==================== EMPLOYEE SELECTION & LIVE STATUS ====================
+    function initEmployeeDropdowns() {
+      const empSelect = document.getElementById('empSelect');
+      const historyEmpFilter = document.getElementById('historyEmpFilter');
+      const teams = ['ทีม A', 'ทีม B', 'ทีม C', 'หัวหน้างาน / ส่วนกลาง'];
+
+      teams.forEach(teamName => {
+        const group = document.createElement('optgroup');
+        group.label = teamName;
+        EMPLOYEES.filter(e => e.team === teamName).forEach(emp => {
+          const opt = document.createElement('option');
+          opt.value = emp.code;
+          opt.textContent = `${emp.code} -${emp.name}`;
+          group.appendChild(opt);
+        });
+        empSelect.appendChild(group);
+      });
+
+      EMPLOYEES.forEach(emp => {
+        const opt = document.createElement('option');
+        opt.value = emp.code;
+        opt.textContent = `${emp.code} -${emp.name}`;
+        historyEmpFilter.appendChild(opt);
+      });
+    }
+
+    function handleEmployeeSelect(code) {
+      if (!code) {
+        document.getElementById('employeeCurrentPanel').classList.add('hidden');
+        return;
+      }
+      const emp = EMPLOYEES.find(e => e.code === code);
+      if (emp) {
+        document.getElementById('empId').value = emp.code;
+        document.getElementById('empName').value = emp.name;
+        renderEmployeeCurrentStatus(emp.code);
+      }
+    }
+
+    function handleEmpIdInput(val) {
+      const clean = val.trim().toUpperCase();
+      const emp = EMPLOYEES.find(e => e.code === clean);
+      const selectEl = document.getElementById('empSelect');
+      if (emp) {
+        selectEl.value = emp.code;
+        document.getElementById('empName').value = emp.name;
+        renderEmployeeCurrentStatus(emp.code);
+      } else {
+        selectEl.value = '';
+        if (clean.length >= 4) {
+          renderEmployeeCurrentStatus(clean);
+        } else {
+          document.getElementById('employeeCurrentPanel').classList.add('hidden');
+        }
+      }
+    }
+
+    function renderEmployeeCurrentStatus(empCode) {
+      const panel = document.getElementById('employeeCurrentPanel');
+      const empObj = EMPLOYEES.find(e => e.code === empCode);
+      const typedName = document.getElementById('empName').value.trim();
+      const displayName = empObj ? empObj.name : (typedName || 'พนักงานทั่วไป');
+      const displayTeam = empObj ? empObj.team : 'ไม่ระบุทีม';
+      const displayPhone = empObj ? empObj.phone : '-';
+
+      document.getElementById('empCardAvatar').textContent = empCode.slice(-3);
+      document.getElementById('empCardName').textContent = displayName;
+      document.getElementById('empCardTeamBadge').textContent = displayTeam;
+      document.getElementById('empCardCode').textContent = empCode;
+      document.getElementById('empCardPhone').textContent = displayPhone;
+
+      const empRecords = records.filter(r => (r.empId || '').toUpperCase() === empCode);
+      const fiveSRecs = empRecords.filter(r => r.workType === 'งาน 5 ส');
+      const totalMins = fiveSRecs.reduce((sum, r) => sum + (Number(r.totalMinutes) || 0), 0);
+      const suggestRiskCount = empRecords.filter(r => r.workType === 'ข้อเสนอแนะ' || r.workType === 'ค้นหาจุดเสี่ยง').length;
+      const leakCount = empRecords.filter(r => r.workType === 'แจ้งจุดรั่ว').length;
+      const specialScore = empRecords
+        .filter(r => r.workType === 'งานพิเศษ')
+        .reduce((sum, r) => sum + (Number(r.score) || 0.1), 0);
+
+      document.getElementById('empStatTotal').textContent = empRecords.length;
+      document.getElementById('empStat5S').textContent = fiveSRecs.length;
+      document.getElementById('empStatMins').textContent = totalMins;
+      document.getElementById('empStatSuggest').textContent = suggestRiskCount;
+      document.getElementById('empStatLeak').textContent = leakCount;
+      document.getElementById('empStatSpecialScore').textContent = specialScore.toFixed(1);
+
+      const recentList = document.getElementById('empRecentList');
+      if (empRecords.length === 0) {
+        recentList.innerHTML = `<div class="text-xs text-slate-400 bg-white/70 rounded-xl px-3 py-2 border border-slate-200/60">ยังไม่มีประวัติการบันทึกของพนักงานคนนี้</div>`;
+      } else {
+        recentList.innerHTML = empRecords.slice(0, 3).map(r => `
+          <div onclick="openDetailModal('${r.id}')" class="cursor-pointer bg-white/95 hover:bg-white rounded-xl px-3 py-2 border border-slate-200/80 flex items-center justify-between gap-2 text-xs transition shadow-2xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-md font-semibold text-[11px] shrink-0 ${getWorkTypeBadgeClass(r.workType)}">${r.workType}</span>
+              <span class="truncate text-slate-700 font-medium">${escapeHtml(getRecordLocationSummary(r) || r.other || '-')}</span>
+            </div>
+            <span class="text-[11px] text-slate-400 shrink-0">${r.date}</span>
+          </div>
+        `).join('');
+      }
+
+      panel.classList.remove('hidden');
+    }
+
+    function filterHistoryByCurrentEmp() {
+      const code = document.getElementById('empId').value.trim().toUpperCase();
+      switchTab('history');
+      const filterEl = document.getElementById('historyEmpFilter');
+      if ([...filterEl.options].some(o => o.value === code)) {
+        filterEl.value = code;
+      } else {
+        document.getElementById('historySearch').value = code;
+      }
+      renderHistory();
+    }
+
+    // ==================== WORK TYPES & DYNAMIC FORM ====================
+    function initWorkTypeCards() {
+      const container = document.getElementById('workTypeCards');
+      container.innerHTML = WORK_TYPES.map(wt => `
+        <button type="button" onclick="selectWorkType
