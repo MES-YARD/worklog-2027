@@ -997,7 +997,7 @@
     const SPECIAL_TASKS_KEY = 'emp_special_tasks_v1';
     const GAS_URL_KEY = 'emp_gas_webapp_url_v1';
     // หากต้องการฝังลิงก์ชีทใหม่ถาวรเพื่อให้พนักงานทุกคนเปิดไฟล์แล้วเชื่อมต่อทันที ให้วาง Web App URL ในเครื่องหมายคำพูดด้านล่าง
-    const DEFAULT_GAS_URL = '';
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyQxSKokNSJ-QkqH_O-fv6h6wevM8JB9464Z1t0GmKm1khRZbEerk-9k57tbLDrSyKtcw/exec';
 
     let records = [];
     let specialTasks = [];
@@ -1027,6 +1027,71 @@
       initSheetModalState();
       renderHistory();
       renderDashboard();
+      // ระบบซิงค์งานพิเศษข้ามเครื่องอัตโนมัติ
+    let isSyncingSheet = false;
+    let knownTasksState = {};
+
+    const getActiveGasUrl = () => localStorage.getItem('gas_web_app_url') || DEFAULT_GAS_URL;
+
+    async function syncSpecialTasksFromCloud() {
+      const url = getActiveGasUrl();
+      if (!url || !url.startsWith('http')) return;
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.status === 'success' && Array.isArray(data.specialTasks)) {
+          isSyncingSheet = true;
+          specialTasks = data.specialTasks;
+          knownTasksState = {};
+          specialTasks.forEach(t => { knownTasksState[t.id] = t.status; });
+          const spKey = Object.keys(localStorage).find(k => k.toLowerCase().includes('special')) || 'worklog_special_tasks_2027';
+          localStorage.setItem(spKey, JSON.stringify(specialTasks));
+          if (typeof renderSpecialTasksList === 'function') renderSpecialTasksList();
+          isSyncingSheet = false;
+        }
+      } catch (e) {
+        isSyncingSheet = false;
+      }
+    }
+
+    const origSetItem = localStorage.setItem.bind(localStorage);
+    localStorage.setItem = function(key, val) {
+      origSetItem(key, val);
+      if (isSyncingSheet || !key.toLowerCase().includes('special')) return;
+      const url = getActiveGasUrl();
+      if (!url || !url.startsWith('http')) return;
+      try {
+        const list = JSON.parse(val);
+        if (!Array.isArray(list)) return;
+        list.forEach(t => {
+          if (!t || !t.id) return;
+          if (!knownTasksState[t.id]) {
+            knownTasksState[t.id] = t.status || 'open';
+            fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'createSpecialTask', task: t })
+            }).then(() => syncSpecialTasksFromCloud());
+          } else if (knownTasksState[t.id] !== 'done' && t.status === 'done') {
+            knownTasksState[t.id] = 'done';
+            fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: 'completeSpecialTask',
+                taskId: t.id,
+                completedBy: t.completedBy,
+                completedDate: t.completedDate,
+                donePhotos: t.donePhotos || []
+              })
+            }).then(() => syncSpecialTasksFromCloud());
+          }
+        });
+      } catch (e) {}
+    };
+
+    syncSpecialTasksFromCloud();
+    setInterval(syncSpecialTasksFromCloud, 20000);
     });
 
     function loadRecordsFromStorage() {
