@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบบันทึกผลการปฏิบัติงานประจำปี 2027</title>
+  <!-- Google Fonts: Prompt & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              300: '#93c5fd',
+              400: '#60a5fa',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Prompt', 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #1e293b;
+      -webkit-tap-highlight-color: transparent;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 text-slate-800">
+
+  <!-- ==================== TOP HEADER & NAVIGATION ==================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+        <!-- Brand Logo & Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-indigo-700 text-white flex items-center justify-center shadow-md shadow-brand-600/20 shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">ระบบบันทึกผลการปฏิบัติงานประจำปี 2027</h1>
+            <p class="text-xs text-slate-500">บันทึกงาน 5 ส • ข้อเสนอแนะ • จุดเสี่ยง • แจ้งจุดรั่ว • งานพิเศษ (+0.1 คะแนน)</p>
+          </div>
+        </div>
+
+        <!-- Google Sheet Connection Status Button -->
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="openSheetModal()" id="sheetStatusBtn"
+            class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">
+            <span id="sheetStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="sheetStatusText">เชื่อมต่อ Google Sheet</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex gap-1 sm:gap-2 pb-2 overflow-x-auto">
+        <button type="button" onclick="switchTab('form')" id="tab-form"
+          class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-brand-600 text-white shadow-xs transition whitespace-nowrap">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+          <span>บันทึกข้อมูล</span>
+        </button>
+        <button type="button" onclick="switchTab('history')" id="tab-history"
+          class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span>ประวัติการบันทึก</span>
+          <span id="historyCountBadge" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-slate-200 text-slate-700">0</span>
+        </button>
+        <button type="button" onclick="switchTab('dashboard')" id="tab-dashboard"
+          class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          <span>สรุปผลภาพรวม</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7">
+
+    <!-- ==================== VIEW 1: FORM ENTRY ==================== -->
+    <section id="view-form" class="fade-in">
+      <!-- Edit Mode Banner -->
+      <div id="editBanner" class="hidden mb-4 bg-amber-50 border border-amber-300 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+        <div class="flex items-center gap-2.5 text-amber-900 text-sm font-medium">
+          <span class="w-8 h-8 rounded-xl bg-amber-200 text-amber-800 flex items-center justify-center font-bold">✎</span>
+          <div>
+            <div>กำลังแก้ไขรายการ ID: <span id="editingIdLabel" class="font-bold underline"></span></div>
+            <div class="text-xs text-amber-700">แก้ไขข้อมูลแล้วกด "บันทึกการแก้ไข" ด้านล่าง</div>
+          </div>
+        </div>
+        <button type="button" onclick="cancelEdit()" class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-800 hover:bg-amber-100 text-xs font-semibold transition">
+          ยกเลิกการแก้ไข
+        </button>
+      </div>
+
+      <form id="workLogForm" onsubmit="handleFormSubmit(event)" class="space-y-5">
+
+        <!-- CARD 1: ข้อมูลผู้ปฏิบัติงานและวันเวลา -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-brand-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">1</span>
+              <h2 class="text-base font-semibold text-slate-800">ข้อมูลผู้ปฏิบัติงานและวันเวลา</h2>
+            </div>
+            <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 border border-slate-200">
+              ID: <strong id="previewRecordId" class="text-brand-700"></strong>
+            </span>
+          </div>
+
+          <!-- เลือกรายชื่อพนักงาน (32 คน แยกทีม) -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+            <div class="md:col-span-6">
+              <label for="empSelect" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                เลือกรหัส / รายชื่อพนักงาน <span class="text-rose-500">*</span>
+              </label>
+              <select id="empSelect" onchange="handleEmployeeSelect(this.value)"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm font-medium text-slate-800">
+                <option value="">-- เลือกพนักงาน (ทีม A / B / C) --</option>
+              </select>
+            </div>
+
+            <div class="md:col-span-2">
+              <label for="empId" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                รหัสพนักงาน <span class="text-rose-500">*</span>
+              </label>
+              <input type="text" id="empId" required oninput="handleEmpIdInput(this.value)" placeholder="เช่น W15182"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm font-mono uppercase">
+            </div>
+
+            <div class="md:col-span-4">
+              <label for="empName" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                ชื่อ-นามสกุล <span class="text-rose-500">*</span>
+              </label>
+              <input type="text" id="empName" required placeholder="ชื่อ-นามสกุลผู้ปฏิบัติงาน"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm">
+            </div>
+          </div>
+
+          <!-- กล่องแสดงข้อมูลปัจจุบันของพนักงานทันทีเมื่อเลือกรหัสพนักงาน -->
+          <div id="employeeCurrentPanel" class="hidden rounded-2xl bg-gradient-to-br from-brand-50 via-indigo-50/60 to-white border border-brand-200/80 p-4 space-y-3 fade-in">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div id="empCardAvatar" class="w-11 h-11 rounded-2xl bg-brand-600 text-white font-bold text-sm flex items-center justify-center shadow-sm shrink-0">
+                  182
+                </div>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h3 id="empCardName" class="text-sm sm:text-base font-bold text-slate-900"></h3>
+                    <span id="empCardTeamBadge" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-brand-100 text-brand-800"></span>
+                  </div>
+                  <div class="text-xs text-slate-600 mt-0.5 flex flex-wrap gap-x-3 gap-y-1">
+                    <span>รหัส: <strong id="empCardCode" class="font-mono text-slate-800"></strong></span>
+                    <span>เบอร์โทร: <strong id="empCardPhone" class="text-slate-800"></strong></span>
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" onclick="filterHistoryByCurrentEmp()"
+                class="px-3 py-1.5 rounded-xl bg-white hover:bg-brand-50 text-brand-700 border border-brand-200 text-xs font-semibold shadow-2xs transition">
+                ดูประวัติทั้งหมดของพนักงานคนนี้ →
+              </button>
+            </div>
+
+            <!-- สถิติปัจจุบันของพนักงาน -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+              <div class="bg-white/90 rounded-xl p-2.5 border border-brand-100">
+                <div class="text-[11px] text-slate-500">บันทึกทั้งหมด</div>
+                <div class="text-base font-bold text-slate-800"><span id="empStatTotal">0</span> <span class="text-xs font-normal text-slate-500">รายการ</span></div>
+              </div>
+              <div class="bg-white/90 rounded-xl p-2.5 border border-emerald-100">
+                <div class="text-[11px] text-slate-500">งาน 5 ส (เวลารวม)</div>
+                <div class="text-base font-bold text-emerald-700"><span id="empStat5S">0</span> <span class="text-xs font-normal text-slate-500">(<span id="empStatMins">0</span> น.)</span></div>
+              </div>
+              <div class="bg-white/90 rounded-xl p-2.5 border border-amber-100">
+                <div class="text-[11px] text-slate-500">ข้อเสนอแนะ / จุดเสี่ยง</div>
+                <div class="text-base font-bold text-amber-700"><span id="empStatSuggest">0</span> <span class="text-xs font-normal text-slate-500">เรื่อง</span></div>
+              </div>
+              <div class="bg-white/90 rounded-xl p-2.5 border border-rose-100">
+                <div class="text-[11px] text-slate-500">แจ้งจุดรั่ว</div>
+                <div class="text-base font-bold text-rose-700"><span id="empStatLeak">0</span> <span class="text-xs font-normal text-slate-500">จุด</span></div>
+              </div>
+              <div class="col-span-2 sm:col-span-1 bg-gradient-to-br from-purple-50 to-indigo-50 rounded-xl p-2.5 border border-purple-200">
+                <div class="text-[11px] font-semibold text-purple-700">⭐ คะแนนงานพิเศษ</div>
+                <div class="text-base font-bold text-purple-800"><span id="empStatSpecialScore">0.0</span> <span class="text-xs font-normal text-purple-600">คะแนน</span></div>
+              </div>
+            </div>
+
+            <!-- รายการบันทึกล่าสุด 3 รายการ -->
+            <div id="empRecentWrapper" class="space-y-1.5">
+              <div class="text-[11px] font-semibold text-slate-500">รายการบันทึกล่าสุดของพนักงาน:</div>
+              <div id="empRecentList" class="space-y-1.5"></div>
+            </div>
+          </div>
+
+          <!-- วันที่ และ เวลา -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 pt-1">
+            <div>
+              <label for="workDate" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                วันที่ปฏิบัติงาน <span class="text-rose-500">*</span>
+              </label>
+              <input type="date" id="workDate" required onchange="updateThaiDatePreview()"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm">
+              <div class="text-[11px] text-slate-500 mt-1">วันที่ในชีท (พ.ศ.): <strong id="thaiDatePreview" class="text-brand-700"></strong></div>
+            </div>
+
+            <div>
+              <label for="startTime" class="block text-xs font-semibold text-slate-700 mb-1.5">เวลาเริ่ม</label>
+              <div class="flex gap-1.5">
+                <input type="time" id="startTime" onchange="calculateTotalMinutes()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm">
+                <button type="button" onclick="setNowTime('startTime')"
+                  class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium shrink-0 transition">
+                  ตอนนี้
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label for="endTime" class="block text-xs font-semibold text-slate-700 mb-1.5">เวลาสิ้นสุด</label>
+              <div class="flex gap-1.5">
+                <input type="time" id="endTime" onchange="calculateTotalMinutes()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm">
+                <button type="button" onclick="setNowTime('endTime')"
+                  class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium shrink-0 transition">
+                  ตอนนี้
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label for="totalMinutes" class="block text-xs font-semibold text-slate-700 mb-1.5">เวลารวม (นาที)</label>
+              <input type="number" id="totalMinutes" min="0" value="0"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-semibold text-brand-700 focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none text-sm">
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 2: ประเภทงาน -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6 space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
+            <span class="w-7 h-7 rounded-lg bg-brand-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">2</span>
+            <h2 class="text-base font-semibold text-slate-800">เลือกประเภทงาน</h2>
+          </div>
+
+          <input type="hidden" id="workType" value="งาน 5 ส">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5" id="workTypeCards"></div>
+        </div>
+
+        <!-- CARD 3: ตำแหน่งพื้นที่ปฏิบัติงาน / จุดที่อยากให้แก้ไขหรือพัฒนา / จุดที่พบ / งานพิเศษ -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-brand-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">3</span>
+              <h2 id="card3Title" class="text-base font-semibold text-slate-800">ตำแหน่งพื้นที่ปฏิบัติงาน</h2>
+            </div>
+            <button type="button" id="addLeakPointTopBtn" onclick="addLeakPoint()"
+              class="hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-semibold shadow-xs transition">
+              <span>+ เพิ่มจุดที่พบ</span>
+            </button>
+          </div>
+
+          <!-- 3A. ส่วนตำแหน่งมาตรฐาน (สำหรับ งาน 5 ส, งานอื่นๆ) -->
+          <div id="standardLocationSection" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label for="mainArea" class="block text-xs font-semibold text-slate-700 mb-1.5">พื้นที่หลัก</label>
+                <div class="flex flex-wrap gap-1.5 mb-2">
+                  <button type="button" onclick="selectMainArea('Material')" class="main-area-chip px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 hover:bg-brand-50 text-slate-700 transition">Material</button>
+                  <button type="button" onclick="selectMainArea('Product')" class="main-area-chip px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 hover:bg-brand-50 text-slate-700 transition">Product</button>
+                  <button type="button" onclick="selectMainArea('Entry scrap')" class="main-area-chip px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 hover:bg-brand-50 text-slate-700 transition">Entry scrap</button>
+                  <button type="button" onclick="selectMainArea('Exit scrap')" class="main-area-chip px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 hover:bg-brand-50 text-slate-700 transition">Exit scrap</button>
+                </div>
+                <input type="text" id="mainArea" oninput="handleMainAreaChange()" placeholder="เลือกด้านบน หรือพิมพ์พื้นที่หลัก..."
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm">
+              </div>
+
+              <div>
+                <label id="subAreaLabel" for="subArea" class="block text-xs font-semibold text-slate-700 mb-1.5">หมายเลข</label>
+                <input type="text" id="subArea" placeholder="ระบุหมายเลขพื้นที่ หรือพื้นที่ย่อย..."
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm">
+                <div id="dynamicNumberGrid" class="hidden mt-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <div id="dynamicNumberHint" class="text-[11px] font-medium text-slate-500 mb-2"></div>
+                  <div id="dynamicNumberButtons" class="flex flex-wrap gap-1.5"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- บล็อค / Span / แถว / สกิด (ซ่อนเมื่อเลือก งาน 5 ส) -->
+            <div id="blockSpanRowSection" class="space-y-4 pt-2 border-t border-slate-100">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">บล็อค</label>
+                  <div class="flex flex-wrap gap-1.5 mb-1.5">
+                    <button type="button" onclick="selectBlock('1')" class="block-chip px-3 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50">1</button>
+                    <button type="button" onclick="selectBlock('2')" class="block-chip px-3 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50">2</button>
+                    <button type="button" onclick="selectBlock('3')" class="block-chip px-3 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50">3</button>
+                    <button type="button" onclick="selectBlock('4')" class="block-chip px-3 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50">4</button>
+                  </div>
+                  <input type="text" id="blockInput" placeholder="ระบุบล็อค"
+                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm">
+                </div>
+
+                <div>
+                  <label for="spanInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Span & Other</label>
+                  <input type="text" id="spanInput" placeholder="เช่น 01, 05, 61, ผนัง"
+                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm mt-7">
+                </div>
+
+                <div>
+                  <label for="skidInput" class="block text-xs font-semibold text-slate-700 mb-1.5">สกิด</label>
+                  <input type="text" id="skidInput" placeholder="ระบุหมายเลขสกิด (ถ้ามี)"
+                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm mt-7">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">แถว (เลือกได้หลายแถว)</label>
+                <div id="rowQuickChips" class="flex flex-wrap gap-1.5 mb-2"></div>
+                <input type="text" id="rowInput" placeholder="เช่น 9 , 10 , 11 หรือ ทุกแถว"
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm">
+              </div>
+            </div>
+          </div>
+
+          <!-- 3B. ส่วนจุดที่อยากให้แก้ไขหรือพัฒนา (สำหรับ ข้อเสนอแนะ) -->
+          <div id="suggestionLocationSection" class="hidden space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-2">
+                1. หมวดหมู่ <span class="text-rose-500">*</span>
+              </label>
+              <input type="hidden" id="suggestionCategory" value="">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="suggestionCategoryCards">
+                <button type="button" onclick="selectSuggestionCategory('เครื่องจักร / อุปกรณ์')"
+                  class="suggest-cat-btn flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-brand-50 text-left text-xs sm:text-sm font-medium text-slate-700 transition">
+                  <span class="w-4 h-4 rounded-full border-2 border-slate-400 flex items-center justify-center shrink-0 cat-dot"></span>
+                  <span>เครื่องจักร / อุปกรณ์</span>
+                </button>
+                <button type="button" onclick="selectSuggestionCategory('ความปลอดภัย (Safety)')"
+                  class="suggest-cat-btn flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-brand-50 text-left text-xs sm:text-sm font-medium text-slate-700 transition">
+                  <span class="w-4 h-4 rounded-full border-2 border-slate-400 flex items-center justify-center shrink-0 cat-dot"></span>
+                  <span>ความปลอดภัย (Safety)</span>
+                </button>
+                <button type="button" onclick="selectSuggestionCategory('วิธีการทำงาน')"
+                  class="suggest-cat-btn flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-brand-50 text-left text-xs sm:text-sm font-medium text-slate-700 transition">
+                  <span class="w-4 h-4 rounded-full border-2 border-slate-400 flex items-center justify-center shrink-0 cat-dot"></span>
+                  <span>วิธีการทำงาน</span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label for="suggestionSpot" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                2. จุดที่พบ / พื้นที่ <span class="text-rose-500">*</span>
+              </label>
+              <div class="flex flex-wrap gap-1.5 mb-2">
+                <button type="button" onclick="setInputValue('suggestionSpot', 'โซนจัดเก็บ')" class="px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-brand-50 text-slate-700 border border-slate-200 transition">โซนจัดเก็บ</button>
+                <button type="button" onclick="setInputValue('suggestionSpot', 'เครนเบอร์ ')" class="px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-brand-50 text-slate-700 border border-slate-200 transition">เครนเบอร์...</button>
+                <button type="button" onclick="setInputValue('suggestionSpot', 'จุดโหลดสินค้า')" class="px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-brand-50 text-slate-700 border border-slate-200 transition">จุดโหลดสินค้า</button>
+                <button type="button" onclick="setInputValue('suggestionSpot', 'ลาน Material')" class="px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-brand-50 text-slate-700 border border-slate-200 transition">ลาน Material</button>
+                <button type="button" onclick="setInputValue('suggestionSpot', 'ลาน Product')" class="px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-brand-50 text-slate-700 border border-slate-200 transition">ลาน Product</button>
+              </div>
+              <input type="text" id="suggestionSpot" placeholder="ระบุตำแหน่งให้ชัดเจน เช่น โซนจัดเก็บ, เครนเบอร์..., จุดโหลดสินค้า"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm">
+            </div>
+          </div>
+
+          <!-- 3D. ส่วนค้นหาจุดเสี่ยง -->
+          <div id="riskAssessmentSection" class="hidden space-y-4">
+            <div class="rounded-2xl bg-gradient-to-r from-amber-50 via-orange-50/70 to-white border border-amber-200 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-0.5">
+                <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-amber-900">
+                  <span>✨ ถ่ายรูปแบบฟอร์มที่เขียนไว้ เพื่อแปลงเป็นข้อความอัตโนมัติ</span>
+                </div>
+                <p class="text-[11px] text-amber-800/80">
+                  พนักงานสามารถถ่ายรูปใบแบบฟอร์มกระดาษที่เขียนด้วยลายมือ ระบบจะอ่านข้อความทั้งหมดใส่ลงในช่อง <strong>รายละเอียดปัญหา</strong> ให้อัตโนมัติ (พร้อมแนบรูปให้อัตโนมัติ)
+                </p>
+              </div>
+              <label class="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-xs font-semibold shadow-xs shrink-0 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span>ถ่ายรูปแบบฟอร์ม / แปลงข้อความ</span>
+                <input type="file" accept="image/*" class="hidden" onchange="handleRiskFormPhotoAndOCR(event)">
+              </label>
+            </div>
+
+            <div id="ocrLoadingBanner" class="hidden rounded-xl bg-brand-50 border border-brand-200 px-4 py-3 flex items-center gap-3 text-xs text-brand-800 font-medium">
+              <svg class="w-5 h-5 text-brand-600 animate-spin shrink-0" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+              </svg>
+              <span>กำลังอ่านลายมือและแปลงข้อความจากรูปแบบฟอร์ม กรุณารอสักครู่...</span>
+            </div>
+
+            <div>
+              <label for="riskTypeInput" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                ประเภทจุดเสี่ยง <span class="text-rose-500">*</span>
+              </label>
+              <div class="flex flex-wrap gap-1.5 mb-2">
+                <button type="button" onclick="selectRiskTypeChip('สภาพการณ์ไม่ปลอดภัย (Unsafe Condition)')" class="risk-type-chip px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 bg-slate-50 hover:bg-amber-50 text-slate-700 transition">สภาพการณ์ไม่ปลอดภัย</button>
+                <button type="button" onclick="selectRiskTypeChip('การกระทำที่ไม่ปลอดภัย (Unsafe Act)')" class="risk-type-chip px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 bg-slate-50 hover:bg-amber-50 text-slate-700 transition">การกระทำที่ไม่ปลอดภัย</button>
+                <button type="button" onclick="selectRiskTypeChip('เครื่องจักร / เครน / อุปกรณ์')" class="risk-type-chip px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 bg-slate-50 hover:bg-amber-50 text-slate-700 transition">เครื่องจักร / เครน / อุปกรณ์</button>
+                <button type="button" onclick="selectRiskTypeChip('พื้นที่จัดเก็บ / การวางคอยล์')" class="risk-type-chip px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 bg-slate-50 hover:bg-amber-50 text-slate-700 transition">พื้นที่จัดเก็บ / การวางคอยล์</button>
+                <button type="button" onclick="selectRiskTypeChip('ทางเดิน / สิ่งกีดขวาง / พื้นลื่น')" class="risk-type-chip px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 bg-slate-50 hover:bg-amber-50 text-slate-700 transition">ทางเดิน / สิ่งกีดขวาง / พื้นลื่น</button>
+                <button type="button" onclick="selectRiskTypeChip('ไฟฟ้า / ความร้อน / สารเคมี')" class="risk-type-chip px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 bg-slate-50 hover:bg-amber-50 text-slate-700 transition">ไฟฟ้า / ความร้อน / สารเคมี</button>
+              </div>
+              <input type="text" id="riskTypeInput" placeholder="เลือกประเภทจุดเสี่ยงด้านบน หรือพิมพ์ระบุประเภทจุดเสี่ยง..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none text-sm">
+            </div>
+
+            <div>
+              <label for="riskLocationInput" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                พื้นที่ / จุดที่พบความเสี่ยง <span class="text-slate-400 font-normal">(ระบุตำแหน่งถ้ามี)</span>
+              </label>
+              <input type="text" id="riskLocationInput" placeholder="เช่น บล็อค 2, ทางเดินหลัก, ใต้สแตนเครน, จุดโหลดสินค้า"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none text-sm">
+            </div>
+
+            <div>
+              <label for="riskProblemInput" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                รายละเอียดปัญหา <span class="text-rose-500">*</span> <span class="text-[11px] font-normal text-amber-700">(ข้อความทั้งหมดที่แปลงจากรูปถ่ายจะมาแสดงในช่องนี้)</span>
+              </label>
+              <textarea id="riskProblemInput" rows="5" placeholder="อธิบายลักษณะจุดเสี่ยงหรือปัญหาที่พบ (หรือถ่ายรูปแบบฟอร์มด้านบนเพื่อให้ระบบแปลงข้อความทั้งหมดลงในช่องนี้อัตโนมัติ)..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none text-sm"></textarea>
+            </div>
+
+            <div>
+              <label for="riskSolutionInput" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                การแก้ไข / แนวทางป้องกัน
+              </label>
+              <textarea id="riskSolutionInput" rows="3" placeholder="ระบุวิธีการแก้ไขเบื้องต้น หรือข้อเสนอแนะในการป้องกันอันตราย..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none text-sm"></textarea>
+            </div>
+          </div>
+
+          <!-- 3C. ส่วนจุดที่พบสำหรับ แจ้งจุดรั่ว -->
+          <div id="leakLocationSection" class="hidden space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-rose-50/90 border border-rose-200/80 rounded-xl px-3.5 py-2.5 text-xs text-rose-800">
+              <span>เดินตรวจสอบพบหลายจุด สามารถกด <strong>+ เพิ่มจุดที่พบ</strong> เพื่อบันทึกพร้อมกันทีเดียวได้ (1 จุด = 1 รายการในชีท)</span>
+              <span id="leakPointCountBadge" class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white font-semibold shrink-0">1 จุด</span>
+            </div>
+
+            <datalist id="leakLocationPresets">
+              <option value="หลังคาบล็อค 1"></option>
+              <option value="หลังคาบล็อค 2"></option>
+              <option value="หลังคาบล็อค 3"></option>
+              <option value="ผนังด้านข้าง"></option>
+              <option value="รางน้ำฝน / ท่อระบายน้ำ"></option>
+              <option value="พื้นที่จอดโฟล์คลิฟท์"></option>
+              <option value="ใต้สแตนเครน"></option>
+            </datalist>
+
+            <div class="hidden lg:grid lg:grid-cols-12 gap-2.5 px-3 py-2 bg-slate-100 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700">
+              <div class="col-span-1 text-center">จุดที่</div>
+              <div class="col-span-2">ตำแหน่ง <span class="text-rose-500">*</span></div>
+              <div class="col-span-2">ความรุนแรง</div>
+              <div class="col-span-2">ผลกระทบ <span class="text-rose-500">*</span></div>
+              <div class="col-span-2">การจัดการ <span class="text-rose-500">*</span></div>
+              <div class="col-span-3">รูปถ่ายจุดนั้น (2 รูป)</div>
+            </div>
+
+            <div id="leakPointsContainer" class="space-y-3"></div>
+
+            <button type="button" id="addLeakPointBottomBtn" onclick="addLeakPoint()"
+              class="w-full py-2.5 px-4 rounded-xl border-2 border-dashed border-rose-300 bg-rose-50/40 hover:bg-rose-50 text-rose-700 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 active:scale-[0.99]">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              <span>+ เพิ่มจุดที่พบ (จุดถัดไป)</span>
+            </button>
+          </div>
+
+          <!-- 3E. ส่วนงานพิเศษ (ซิงค์ข้ามเครื่องผ่าน Google Sheet อัตโนมัติ) -->
+          <div id="specialWorkSection" class="hidden space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-1.5 rounded-2xl bg-purple-50/80 border border-purple-200">
+              <button type="button" id="btnSpecialModeEmployee" onclick="switchSpecialWorkMode('employee')"
+                class="flex items-center justify-between px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-purple-600 text-white shadow-xs transition">
+                <span>👷 ตัวเลือกงานพิเศษ (รับงาน & ส่งรูป +0.1 คะแนน)</span>
+                <span id="specialOpenCountPill" class="px-2 py-0.5 rounded-full bg-white text-purple-700 text-xs font-extrabold">0</span>
+              </button>
+              <button type="button" id="btnSpecialModeAssigner" onclick="switchSpecialWorkMode('assigner')"
+                class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-purple-800 hover:bg-purple-100/80 transition">
+                <span>📋 ผู้กำหนด (หัวหน้ากะถ่ายรูปจุดสกปรก & ขอบเขตงาน)</span>
+              </button>
+            </div>
+
+            <!-- โหมด A: ผู้กำหนดงาน (หัวหน้ากะ) -->
+            <div id="specialAssignerPanel" class="hidden rounded-2xl border-2 border-purple-200 bg-gradient-to-b from-purple-50/50 to-white p-4 sm:p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-100 pb-2.5">
+                <div>
+                  <h3 class="text-sm font-bold text-purple-900">📋 กำหนดรายการงานพิเศษใหม่ (สำหรับหัวหน้ากะ)</h3>
+                  <p class="text-xs text-purple-700/80">ถ่ายรูปจุดที่สกปรกและระบุขอบเขตงานไว้ ระบบจะซิงค์ขึ้นชีทกลางให้พนักงานทุกเครื่องเห็นและเลือกทำทันที</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-800 text-xs font-bold">รางวัล: +0.1 คะแนน / ครั้ง</span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="specialAssignerInput" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                    ผู้กำหนด (หัวหน้ากะ / ผู้สั่งงาน) <span class="text-rose-500">*</span>
+                  </label>
+                  <div class="flex flex-wrap gap-1.5 mb-2">
+                    <button type="button" onclick="selectSpecialAssigner('หัวหน้ากะ ทีม A')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-purple-100 hover:bg-purple-200 text-purple-800 transition">หัวหน้ากะ ทีม A</button>
+                    <button type="button" onclick="selectSpecialAssigner('หัวหน้ากะ ทีม B')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-purple-100 hover:bg-purple-200 text-purple-800 transition">หัวหน้ากะ ทีม B</button>
+                    <button type="button" onclick="selectSpecialAssigner('หัวหน้ากะ ทีม C')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-purple-100 hover:bg-purple-200 text-purple-800 transition">หัวหน้ากะ ทีม C</button>
+                    <button type="button" onclick="selectSpecialAssigner('นายเอรวัต เมฆี')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-purple-100 text-slate-700 transition">นายเอรวัต เมฆี</button>
+                    <button type="button" onclick="selectSpecialAssigner('นายอุดมพล ทิยานันท์')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-purple-100 text-slate-700 transition">นายอุดมพล ทิยานันท์</button>
+                  </div>
+                  <input type="text" id="specialAssignerInput" placeholder="เลือกปุ่มด้านบน หรือพิมพ์ชื่อผู้กำหนด..."
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-purple-500 outline-none text-sm">
+                </div>
+
+                <div>
+                  <label for="specialLocationInput" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                    พื้นที่ / จุดที่สกปรก <span class="text-rose-500">*</span>
+                  </label>
+                  <input type="text" id="specialLocationInput" placeholder="เช่น ใต้รางเครน บล็อค 2, ผนังโซน M5, พื้นที่จอดรถยก"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-purple-500 outline-none text-sm mt-0 md:mt-7">
+                </div>
+              </div>
+
+              <div>
+                <label for="specialScopeInput" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                  ขอบเขตงานที่กำหนดให้ทำ <span class="text-rose-500">*</span>
+                </label>
+                <textarea id="specialScopeInput" rows="3" placeholder="ระบุรายละเอียดขอบเขตงาน เช่น กวาดล้างคราบน้ำมันและเช็ดทำความสะอาดแนวเสา A1-A5 ให้เรียบร้อย..."
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-purple-500 outline-none text-sm"></textarea>
+              </div>
+
+              <div>
+                <div class="text-xs font-semibold text-slate-700 mb-2">
+                  📸 ถ่ายรูปจุดที่สกปรก / ขอบเขตงาน (สูงสุด 4 รูป) <span class="text-rose-500">*</span>
+                </div>
+                <div id="specialScopePhotoSlots" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+              </div>
+
+              <div class="flex justify-end pt-2">
+                <button type="button" id="btnSaveSpecialTask" onclick="saveSpecialTask()"
+                  class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center gap-2 transition">
+                  <span>+ บันทึกกำหนดงานพิเศษเข้าตัวเลือก</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- โหมด B: พนักงานดูตัวเลือกงานพิเศษและส่งงานเสร็จสิ้น -->
+            <div id="specialEmployeePanel" class="space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+                <div class="text-xs text-slate-700">
+                  เลือกงานพิเศษที่เปิดไว้ด้านล่าง ทำความสะอาดตามขอบเขตงาน แล้วถ่ายรูปหลังทำเสร็จเพื่อรับ <strong class="text-purple-700">+0.1 คะแนน</strong>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" onclick="syncFromGoogleSheet(false)"
+                    class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-purple-200 text-purple-700 hover:bg-purple-50 transition">
+                    ↻ ดึงรายการล่าสุด
+                  </button>
+                  <button type="button" onclick="setSpecialFilter('open')" id="spFilterOpen"
+                    class="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-600 text-white transition">รอทำ (<span id="spCountOpen">0</span>)</button>
+                  <button type="button" onclick="setSpecialFilter('completed')" id="spFilterCompleted"
+                    class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition">เสร็จแล้ว (<span id="spCountDone">0</span>)</button>
+                </div>
+              </div>
+
+              <!-- รายการตัวเลือกงานพิเศษ -->
+              <div id="specialTasksList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+
+              <!-- กล่องส่งงานเมื่อพนักงานคลิกเลือกทำรายการ -->
+              <div id="selectedSpecialTaskBox" class="hidden rounded-2xl border-2 border-emerald-400 bg-gradient-to-b from-emerald-50/70 to-white p-4 sm:p-5 space-y-4 fade-in">
+                <div class="flex flex-wrap items-start justify-between gap-2 border-b border-emerald-200 pb-3">
+                  <div>
+                    <span class="px-2.5 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-bold">กำลังส่งผลงานพิเศษ (+0.1 คะแนน)</span>
+                    <h4 id="selSpTitle" class="text-sm sm:text-base font-bold text-slate-900 mt-1"></h4>
+                    <p id="selSpAssigner" class="text-xs text-slate-600"></p>
+                  </div>
+                  <button type="button" onclick="cancelSelectedSpecialTask()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs font-semibold">
+                    เปลี่ยนรายการ
+                  </button>
+                </div>
+
+                <div class="bg-white rounded-xl p-3 border border-slate-200 space-y-2">
+                  <div class="text-xs font-bold text-slate-700">ขอบเขตงานและรูปจุดสกปรกที่ผู้กำหนดถ่ายไว้:</div>
+                  <p id="selSpScope" class="text-xs sm:text-sm text-slate-700 whitespace-pre-line"></p>
+                  <div id="selSpBeforePhotos" class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1"></div>
+                </div>
+
+                <div>
+                  <label for="specialDoneNote" class="block text-xs font-semibold text-slate-700 mb-1.5">รายละเอียดการปฏิบัติงาน (ไม่บังคับ)</label>
+                  <input type="text" id="specialDoneNote" placeholder="เช่น ทำความสะอาดเรียบร้อยตามขอบเขตงานที่กำหนด..."
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none text-sm">
+                </div>
+
+                <div>
+                  <div class="text-xs font-semibold text-slate-700 mb-2">
+                    📸 ถ่ายรูปหลังทำเสร็จแล้ว (สูงสุด 4 รูป) <span class="text-rose-500">* บังคับอย่างน้อย 1 รูปเพื่อยืนยันรับ +0.1 คะแนน</span>
+                  </div>
+                  <div id="specialDonePhotoSlots" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 4: รายละเอียดการปฏิบัติงาน -->
+        <div id="card4Section" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6 space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
+            <span class="w-7 h-7 rounded-lg bg-brand-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">4</span>
+            <h2 id="card4Title" class="text-base font-semibold text-slate-800">รายละเอียดการปฏิบัติงาน</h2>
+          </div>
+
+          <div id="fiveSDetailsSection" class="space-y-4">
+            <div>
+              <label for="beforeCondition" class="block text-xs font-semibold text-slate-700 mb-1.5">สภาพก่อนทำ</label>
+              <div id="beforeChips" class="flex flex-wrap gap-1.5 mb-2"></div>
+              <input type="text" id="beforeCondition" placeholder="เลือกด้านบน หรือพิมพ์สภาพก่อนทำ..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm">
+            </div>
+
+            <div>
+              <label for="actionMethod" class="block text-xs font-semibold text-slate-700 mb-1.5">วิธีทำ</label>
+              <div id="methodChips" class="flex flex-wrap gap-1.5 mb-2"></div>
+              <input type="text" id="actionMethod" placeholder="เลือกด้านบน หรือพิมพ์วิธีการปฏิบัติงาน..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm">
+            </div>
+
+            <div>
+              <label for="afterCondition" class="block text-xs font-semibold text-slate-700 mb-1.5">สภาพหลังทำ</label>
+              <div id="afterChips" class="flex flex-wrap gap-1.5 mb-2"></div>
+              <input type="text" id="afterCondition" placeholder="เลือกด้านบน หรือพิมพ์สภาพหลังทำ..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm">
+            </div>
+          </div>
+
+          <div id="suggestionDetailsSection" class="hidden space-y-4">
+            <div>
+              <label for="suggestionProblem" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                3. ปัญหาหรือจุดที่ติดขัด <span class="text-rose-500">*</span>
+              </label>
+              <textarea id="suggestionProblem" rows="3" placeholder="สภาพปัจจุบันเป็นอย่างไร ทำไมถึงอยากให้ปรับ (เช่น เสี่ยงเกิดอุบัติเหตุ, ทำงานช้า, ยกของลำบาก)..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm"></textarea>
+            </div>
+
+            <div>
+              <label for="suggestionIdea" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                4. ไอเดียที่อยากให้ปรับ <span class="text-slate-400 font-normal">(ไม่บังคับกรอก)</span>
+              </label>
+              <textarea id="suggestionIdea" rows="3" placeholder="อยากให้แก้ไขหรือปรับเปลี่ยนแบบไหน (เว้นว่างได้ เผื่อพนักงานเห็นปัญหาแต่ยังนึกวิธีแก้ไม่ออก)..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm"></textarea>
+            </div>
+          </div>
+
+          <div id="otherDetailsWrapper" class="hidden">
+            <label id="otherDetailsLabel" for="otherDetails" class="block text-xs font-semibold text-slate-700 mb-1.5">รายละเอียดเพิ่มเติม / อื่นๆ</label>
+            <textarea id="otherDetails" rows="3" placeholder="ระบุรายละเอียดงานเพิ่มเติม..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm"></textarea>
+          </div>
+        </div>
+
+        <!-- CARD 5: รูปภาพประกอบ -->
+        <div id="card5Section" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-brand-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">5</span>
+              <h2 class="text-base font-semibold text-slate-800">รูปภาพประกอบ</h2>
+            </div>
+            <span class="text-[11px] text-slate-400">ถ่ายจากกล้องหรือเลือกรูปจากเครื่อง</span>
+          </div>
+
+          <div id="photoGroup-5s" class="space-y-5">
+            <div>
+              <div class="text-xs font-semibold text-slate-700 mb-2 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                <span>รูปก่อนทำ (สูงสุด 6 รูป)</span>
+              </div>
+              <div id="beforePhotoSlots" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+            </div>
+
+            <div>
+              <div class="text-xs font-semibold text-slate-700 mb-2 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>รูปหลังทำ (สูงสุด 6 รูป)</span>
+              </div>
+              <div id="afterPhotoSlots" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+            </div>
+          </div>
+
+          <div id="photoGroup-improve" class="hidden space-y-2">
+            <div id="photoGroupImproveTitle" class="text-xs font-semibold text-slate-700">5. รูปถ่ายหน้างาน (สูงสุด 4 ภาพ)</div>
+            <div id="improvePhotoSlots" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+          </div>
+        </div>
+
+        <!-- SUBMIT & RESET BUTTONS -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-2 pb-8">
+          <button type="button" onclick="resetForm()"
+            class="px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition">
+            ล้างฟอร์ม
+          </button>
+          <button type="submit" id="submitBtn"
+            class="px-7 py-3.5 rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-brand-600/25 flex items-center justify-center gap-2 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            <span id="submitBtnText">บันทึกผลการปฏิบัติงาน</span>
+          </button>
+        </div>
+
+      </form>
+    </section>
+
+    <!-- ==================== VIEW 2: HISTORY & CSV ==================== -->
+    <section id="view-history" class="hidden fade-in space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">ประวัติการบันทึกผลการปฏิบัติงาน</h2>
+            <p class="text-xs text-slate-500">ค้นหา แก้ไข ดูรูปภาพประกอบ หรือส่งออกเป็นไฟล์ CSV เข้าชีท</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="syncFromGoogleSheet(false)"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-brand-200 bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold transition">
+              <span>↻ ซิงค์จากชีท</span>
+            </button>
+            <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              <span>นำเข้า CSV</span>
+              <input type="file" accept=".csv" class="hidden" onchange="importCSV(event)">
+            </label>
+            <button type="button" onclick="exportCSV()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span>ส่งออก CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <div class="sm:col-span-6 relative">
+            <input type="text" id="historySearch" oninput="renderHistory()" placeholder="ค้นหา ID, รหัสพนักงาน, ชื่อ, พื้นที่, รายละเอียด..."
+              class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+          <div class="sm:col-span-3">
+            <select id="historyTypeFilter" onchange="renderHistory()"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-brand-500 outline-none text-sm">
+              <option value="ALL">ทุกประเภทงาน</option>
+              <option value="งาน 5 ส">งาน 5 ส</option>
+              <option value="ข้อเสนอแนะ">ข้อเสนอแนะ</option>
+              <option value="ค้นหาจุดเสี่ยง">ค้นหาจุดเสี่ยง</option>
+              <option value="แจ้งจุดรั่ว">แจ้งจุดรั่ว</option>
+              <option value="งานพิเศษ">งานพิเศษ (+0.1 คะแนน)</option>
+              <option value="งานอื่นๆ">งานอื่นๆ</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3">
+            <select id="historyEmpFilter" onchange="renderHistory()"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-brand-500 outline-none text-sm">
+              <option value="ALL">พนักงานทุกคน</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Records List -->
+        <div id="historyList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: SUMMARY DASHBOARD ==================== -->
+    <section id="view-dashboard" class="hidden fade-in space-y-5">
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+          <div class="text-xs font-medium text-slate-500">รายการบันทึกทั้งหมด</div>
+          <div id="dashTotalRecords" class="text-2xl font-bold text-slate-900 mt-1">0</div>
+          <div class="text-[11px] text-brand-600 mt-1">รายการในระบบ</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+          <div class="text-xs font-medium text-slate-500">เวลารวมงาน 5 ส</div>
+          <div id="dashTotalMinutes" class="text-2xl font-bold text-emerald-600 mt-1">0</div>
+          <div class="text-[11px] text-slate-500 mt-1">นาทีสะสมทั้งหมด</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+          <div class="text-xs font-medium text-slate-500">ข้อเสนอแนะ & จุดเสี่ยง</div>
+          <div id="dashSuggestRiskCount" class="text-2xl font-bold text-amber-600 mt-1">0</div>
+          <div class="text-[11px] text-slate-500 mt-1">เรื่องที่แจ้งเข้ามา</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+          <div class="text-xs font-medium text-slate-500">แจ้งจุดรั่วทั้งหมด</div>
+          <div id="dashLeakCount" class="text-2xl font-bold text-rose-600 mt-1">0</div>
+          <div class="text-[11px] text-slate-500 mt-1">จุดที่ตรวจพบ</div>
+        </div>
+        <div class="col-span-2 lg:col-span-1 bg-gradient-to-br from-purple-50 to-white rounded-2xl p-4 border border-purple-200 shadow-xs">
+          <div class="text-xs font-semibold text-purple-700">⭐ คะแนนงานพิเศษรวม</div>
+          <div id="dashSpecialScore" class="text-2xl font-bold text-purple-800 mt-1">0.0</div>
+          <div class="text-[11px] text-purple-600 mt-1">คะแนน (+0.1 / ครั้ง)</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-3">
+          <h3 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">สัดส่วนตามประเภทงาน</h3>
+          <div id="dashTypeBreakdown" class="space-y-3"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-3">
+          <h3 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">ผู้บันทึกข้อมูลสูงสุด (Top 5)</h3>
+          <div id="dashTopEmployees" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL: RECORD DETAIL ==================== -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-xl overflow-hidden fade-in">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-slate-50">
+        <div>
+          <span class="text-xs text-slate-500">รายละเอียดรายการ</span>
+          <h3 id="detailModalTitle" class="text-sm font-bold text-slate-900 font-mono"></h3>
+        </div>
+        <button type="button" onclick="closeDetailModal()" class="w-8 h-8 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div id="detailModalBody" class="p-5 overflow-y-auto space-y-4 text-sm"></div>
+      <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex justify-end gap-2">
+        <button type="button" onclick="closeDetailModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DELETE CONFIRMATION ==================== -->
+  <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4 fade-in">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center font-bold text-lg shrink-0">!</div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">ยืนยันการลบข้อมูล</h3>
+          <p class="text-xs text-slate-500 mt-0.5">รายการ ID: <span id="deleteModalId" class="font-mono font-semibold text-slate-700"></span> จะถูกลบออกจากประวัติ</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">ยกเลิก</button>
+        <button type="button" onclick="confirmDelete()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">ยืนยันลบ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: GOOGLE SHEET SYNC (NO LOGIN REQUIRED) ==================== -->
+  <div id="sheetModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-xl overflow-hidden fade-in">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-slate-50">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">เชื่อมต่อ Google Sheet (ไม่ต้องล็อคอิน Google)</h3>
+          <p class="text-xs text-slate-500">ส่งข้อมูลเข้าชีทจริงอัตโนมัติ และซิงค์รายการงานพิเศษข้ามเครื่องทุก 20 วินาที</p>
+        </div>
+        <button type="button" onclick="closeSheetModal()" class="w-8 h-8 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
+        <div class="space-y-1.5">
+          <label for="gasWebAppUrl" class="block text-xs font-semibold text-slate-700">Google Apps Script Web App URL</label>
+          <div class="flex gap-2">
+            <input type="url" id="gasWebAppUrl" placeholder="https://script.google.com/macros/s/...../exec"
+              class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-xs font-mono">
+            <button type="button" onclick="saveGasUrl()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shrink-0">บันทึก URL</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="syncFromGoogleSheet(false)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+            ↻ ดึงข้อมูลล่าสุดจาก Google Sheet
+          </button>
+          <button type="button" onclick="copyAppsScriptCode()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">
+            📋 คัดลอกโค้ด Apps Script
+          </button>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2 text-xs text-slate-700">
+          <div class="font-bold text-slate-900">วิธีตั้งค่าใน Google Sheet เพื่อให้ซิงค์งานพิเศษข้ามเครื่องได้:</div>
+          <ol class="list-decimal list-inside space-y-1 text-slate-600">
+            <li>เปิด Google Sheet → เมนู <strong>ส่วนขยาย (Extensions) > Apps Script</strong></li>
+            <li>ลบโค้ดเดิมออกทั้งหมด แล้ววางโค้ดด้านล่างนี้ลงไปจากนั้นกดบันทึก (Ctrl + S)</li>
+            <li>กดปุ่ม <strong>ทำให้ใช้งานได้ (Deploy) > จัดการการทำให้ใช้งานได้ (Manage deployments)</strong> → คลิกไอคอน <strong>รูปดินสอ</strong></li>
+            <li>ตรงช่องเวอร์ชันเลือก <strong>เวอร์ชันใหม่ (New version)</strong> ตรวจสอบสิทธิ์เป็น <strong>ตัวฉันเอง (Me)</strong> และ <strong>ทุกคน (Anyone)</strong> แล้วกด <strong>Deploy</strong></li>
+          </ol>
+          <textarea id="appsScriptCodeBox" readonly rows="8"
+            class="w-full p-2.5 rounded-lg bg-slate-900 text-emerald-300 font-mono text-[11px] outline-none"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 pointer-events-none flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    // 1. รายชื่อพนักงานทั้งหมด 32 คน
+    const EMPLOYEES = [
+      // ทีม A
+      { code: 'W16188', name: 'นายสราวุธ สร้อยตา', team: 'ทีม A', phone: '095-5859666' },
+      { code: 'W15180', name: 'นายไพทูลย์ สาผุยคำ', team: 'ทีม A', phone: '080-1927791' },
+      { code: 'W15197', name: 'นายสุธรรม แก้วสังข์', team: 'ทีม A', phone: '098-4090643' },
+      { code: 'W16085', name: 'นายสรายุทธ ยวาสนา', team: 'ทีม A', phone: '083-9164863' },
+      { code: 'W16148', name: 'นายจักตราวุธ แก้วเกษดี', team: 'ทีม A', phone: '064-9406822' },
+      { code: 'W16104', name: 'นายอิสพงษ์ จำรัสแนว', team: 'ทีม A', phone: '064-5601150' },
+      { code: 'W17044', name: 'นายสถิต มั่งคั่ง', team: 'ทีม A', phone: '095-3321570' },
+      { code: 'W15177', name: 'นายฤทธิรน เจาะดี', team: 'ทีม A', phone: '095-7235690' },
+      { code: 'W16184', name: 'นายณัทพัฒน์ บันลือทรัพย์', team: 'ทีม A', phone: '062-2100272' },
+      { code: 'W26014', name: 'นายนฤพนธ์ พานิชย์', team: 'ทีม A', phone: '093-3657949' },
+      // ทีม B
+      { code: 'W16077', name: 'นายไกรฤกษ์ ทองมา', team: 'ทีม B', phone: '094-9409222' },
+      { code: 'W16042', name: 'นายมนตรี กองอาสา', team: 'ทีม B', phone: '096-0348919' },
+      { code: 'W15182', name: 'นายชิราวุธ ผุดผ่อง', team: 'ทีม B', phone: '089-5043801' },
+      { code: 'W16128', name: 'นายณัฐพงษ์ โถนสูงเนิน', team: 'ทีม B', phone: '092-9136384' },
+      { code: 'W16170', name: 'นายอาทิตย์ วงษ์ผา', team: 'ทีม B', phone: '092-3204939' },
+      { code: 'W17043', name: 'นายวันเฉลิม วงษ์เตชะ', team: 'ทีม B', phone: '091-6810807' },
+      { code: 'W19055', name: 'นายวิริยะ สวาศรี', team: 'ทีม B', phone: '085-5187971' },
+      { code: 'W21031', name: 'นายพงษ์ศักดิ์ คงแดงดี', team: 'ทีม B', phone: '094-9144739' },
+      { code: 'W16183', name: 'นายวีระพันธ์ คุณเลิศ', team: 'ทีม B', phone: '061-5523998' },
+      { code: 'W26015', name: 'นายปิยนนท์ ภูจอมจิต', team: 'ทีม B', phone: '090-3264365' },
+      // ทีม C
+      { code: 'W16151', name: 'นายพงษ์พิษณุ ดอกสน', team: 'ทีม C', phone: '080-2981139' },
+      { code: 'W20024', name: 'นายเดชสิทธิ์ โกสุม', team: 'ทีม C', phone: '093-3575092' },
+      { code: 'W15185', name: 'นายเสฎวุธ แสงคำ', team: 'ทีม C', phone: '089-0880946' },
+      { code: 'W15196', name: 'นายอำพล เสมามิ่ง', team: 'ทีม C', phone: '088-5244491' },
+      { code: 'W17053', name: 'นายศักดิ์สิทธิ์ ปัดไธสง', team: 'ทีม C', phone: '088-7990429' },
+      { code: 'W21021', name: 'นายสุวินัย ศรีพรมมา', team: 'ทีม C', phone: '093-5242299' },
+      { code: 'W24002', name: 'นายพยุงศักดิ์ ผลาลาภ', team: 'ทีม C', phone: '098-5819256' },
+      { code: 'W15200', name: 'นายบัญญัติ กันการ', team: 'ทีม C', phone: '091-5900536' },
+      { code: 'W19025', name: 'นายกมลวัฒน์ ศรีมงคล', team: 'ทีม C', phone: '092-8206074' },
+      { code: 'W21024', name: 'นายทรงวุฒิ เค็นเพ็ง', team: 'ทีม C', phone: '093-2752355' },
+      // หัวหน้างาน / ส่วนกลาง
+      { code: 'W15175', name: 'นายเอรวัต เมฆี', team: 'หัวหน้างาน / ส่วนกลาง', phone: '086-6660187' },
+      { code: 'W16084', name: 'นายอุดมพล ทิยานันท์', team: 'หัวหน้างาน / ส่วนกลาง', phone: '-' }
+    ];
+
+    const WORK_TYPES = [
+      { id: 'งาน 5 ส', label: 'งาน 5 ส', desc: 'ทำความสะอาด/จัดระเบียบ', color: 'emerald', icon: '✨' },
+      { id: 'ข้อเสนอแนะ', label: 'ข้อเสนอแนะ', desc: 'จุดที่อยากให้แก้ไข/พัฒนา', color: 'brand', icon: '💡' },
+      { id: 'ค้นหาจุดเสี่ยง', label: 'ค้นหาจุดเสี่ยง', desc: 'จุดอันตราย / Near-Miss', color: 'amber', icon: '⚠️' },
+      { id: 'แจ้งจุดรั่ว', label: 'แจ้งจุดรั่ว', desc: 'บันทึกจุดรั่ว (ได้หลายจุด)', color: 'rose', icon: '💧' },
+      { id: 'งานพิเศษ', label: 'งานพิเศษ', desc: 'รับงาน & ส่งรูป (+0.1 คะแนน)', color: 'purple', icon: '⭐' },
+      { id: 'งานอื่นๆ', label: 'งานอื่นๆ', desc: 'งานทั่วไป / ตรวจสอบ', color: 'slate', icon: '📋' }
+    ];
+
+    const STORAGE_KEY = 'emp_work_records_v3';
+    const SPECIAL_TASKS_KEY = 'emp_special_tasks_v1';
+    const GAS_URL_KEY = 'emp_gas_webapp_url_v1';
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyQxSKokNSJ-QkqH_O-fv6h6wevM8JB9464Z1t0GmKm1khRZbEerk-9k57tbLDrSyKtcw/exec';
+
+    let records = [];
+    let specialTasks = [];
+    let specialScopePhotos = {};
+    let specialDonePhotos = {};
+    let selectedSpecialTaskId = null;
+    let specialFilterMode = 'open';
+    let currentPhotos = {};
+    let leakPoints = [];
+    let editingId = null;
+    let pendingDeleteId = null;
+    let isUploadingCloud = false;
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadRecordsFromStorage();
+      loadSpecialTasksFromStorage();
+      initEmployeeDropdowns();
+      initWorkTypeCards();
+      initQuickChips();
+      initPhotoSlots();
+      renderSpecialScopePhotoSlots();
+      renderSpecialDonePhotoSlots();
+      renderSpecialTasksList();
+      setDefaultDate();
+      document.getElementById('previewRecordId').textContent = generateRecordId();
+      selectWorkType('งาน 5 ส');
+      initSheetModalState();
+      renderHistory();
+      renderDashboard();
+
+      // ดึงข้อมูลล่าสุดจาก Google Sheet ทันทีเมื่อเปิดหน้าเว็บ และซิงค์ซ้ำทุก 20 วินาที
+      syncFromGoogleSheet(true);
+      setInterval(() => syncFromGoogleSheet(true), 20000);
+    });
+
+    function loadRecordsFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          records = JSON.parse(raw);
+        } else {
+          records = [];
+        }
+      } catch (e) {
+        records = [];
+      }
+      updateHistoryBadge();
+    }
+
+    function saveRecordsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      } catch (e) {
+        showToast('⚠️ พื้นที่จัดเก็บในเบราว์เซอร์เต็ม แนะนำให้ส่งออก CSV หรือเชื่อมต่อ Google Sheet');
+      }
+      updateHistoryBadge();
+    }
+
+    function updateHistoryBadge() {
+      document.getElementById('historyCountBadge').textContent = records.length;
+    }
+
+    // ==================== EMPLOYEE SELECTION & LIVE STATUS ====================
+    function initEmployeeDropdowns() {
+      const empSelect = document.getElementById('empSelect');
+      const historyEmpFilter = document.getElementById('historyEmpFilter');
+      const teams = ['ทีม A', 'ทีม B', 'ทีม C', 'หัวหน้างาน / ส่วนกลาง'];
+
+      teams.forEach(teamName => {
+        const group = document.createElement('optgroup');
+        group.label = teamName;
+        EMPLOYEES.filter(e => e.team === teamName).forEach(emp => {
+          const opt = document.createElement('option');
+          opt.value = emp.code;
+          opt.textContent = `${emp.code} -${emp.name}`;
+          group.appendChild(opt);
+        });
+        empSelect.appendChild(group);
+      });
+
+      EMPLOYEES.forEach(emp => {
+        const opt = document.createElement('option');
+        opt.value = emp.code;
+        opt.textContent = `${emp.code} -${emp.name}`;
+        historyEmpFilter.appendChild(opt);
+      });
+    }
+
+    function handleEmployeeSelect(code) {
+      if (!code) {
+        document.getElementById('employeeCurrentPanel').classList.add('hidden');
+        return;
+      }
+      const emp = EMPLOYEES.find(e => e.code === code);
+      if (emp) {
+        document.getElementById('empId').value = emp.code;
+        document.getElementById('empName').value = emp.name;
+        renderEmployeeCurrentStatus(emp.code);
+      }
+    }
+
+    function handleEmpIdInput(val) {
+      const clean = val.trim().toUpperCase();
+      const emp = EMPLOYEES.find(e => e.code === clean);
+      const selectEl = document.getElementById('empSelect');
+      if (emp) {
+        selectEl.value = emp.code;
+        document.getElementById('empName').value = emp.name;
+        renderEmployeeCurrentStatus(emp.code);
+      } else {
+        selectEl.value = '';
+        if (clean.length >= 4) {
+          renderEmployeeCurrentStatus(clean);
+        } else {
+          document.getElementById('employeeCurrentPanel').classList.add('hidden');
+        }
+      }
+    }
+
+    function renderEmployeeCurrentStatus(empCode) {
+      const panel = document.getElementById('employeeCurrentPanel');
+      const empObj = EMPLOYEES.find(e => e.code === empCode);
+      const typedName = document.getElementById('empName').value.trim();
+      const displayName = empObj ? empObj.name : (typedName || 'พนักงานทั่วไป');
+      const displayTeam = empObj ? empObj.team : 'ไม่ระบุทีม';
+      const displayPhone = empObj ? empObj.phone : '-';
+
+      document.getElementById('empCardAvatar').textContent = empCode.slice(-3);
+      document.getElementById('empCardName').textContent = displayName;
+      document.getElementById('empCardTeamBadge').textContent = displayTeam;
+      document.getElementById('empCardCode').textContent = empCode;
+      document.getElementById('empCardPhone').textContent = displayPhone;
+
+      const empRecords = records.filter(r => (r.empId || '').toUpperCase() === empCode);
+      const fiveSRecs = empRecords.filter(r => r.workType === 'งาน 5 ส');
+      const totalMins = fiveSRecs.reduce((sum, r) => sum + (Number(r.totalMinutes) || 0), 0);
+      const suggestRiskCount = empRecords.filter(r => r.workType === 'ข้อเสนอแนะ' || r.workType === 'ค้นหาจุดเสี่ยง').length;
+      const leakCount = empRecords.filter(r => r.workType === 'แจ้งจุดรั่ว').length;
+      const specialScore = empRecords
+        .filter(r => r.workType === 'งานพิเศษ')
+        .reduce((sum, r) => sum + (Number(r.score) || 0.1), 0);
+
+      document.getElementById('empStatTotal').textContent = empRecords.length;
+      document.getElementById('empStat5S').textContent = fiveSRecs.length;
+      document.getElementById('empStatMins').textContent = totalMins;
+      document.getElementById('empStatSuggest').textContent = suggestRiskCount;
+      document.getElementById('empStatLeak').textContent = leakCount;
+      document.getElementById('empStatSpecialScore').textContent = specialScore.toFixed(1);
+
+      const recentList = document.getElementById('empRecentList');
+      if (empRecords.length === 0) {
+        recentList.innerHTML = `<div class="text-xs text-slate-400 bg-white/70 rounded-xl px-3 py-2 border border-slate-200/60">ยังไม่มีประวัติการบันทึกของพนักงานคนนี้</div>`;
+      } else {
+        recentList.innerHTML = empRecords.slice(0, 3).map(r => `
+          <div onclick="openDetailModal('${r.id}')" class="cursor-pointer bg-white/95 hover:bg-white rounded-xl px-3 py-2 border border-slate-200/80 flex items-center justify-between gap-2 text-xs transition shadow-2xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-md font-semibold text-[11px] shrink-0 ${getWorkTypeBadgeClass(r.workType)}">${r.workType}</span>
+              <span class="truncate text-slate-700 font-medium">${escapeHtml(getRecordLocationSummary(r) || r.other || '-')}</span>
+            </div>
+            <span class="text-[11px] text-slate-400 shrink-0">${r.date}</span>
+          </div>
+        `).join('');
+      }
+
+      panel.classList.remove('hidden');
+    }
+
+    function filterHistoryByCurrentEmp() {
+      const code = document.getElementById('empId').value.trim().toUpperCase();
+      switchTab('history');
+      const filterEl = document.getElementById('historyEmpFilter');
+      if ([...filterEl.options].some(o => o.value === code)) {
+        filterEl.value = code;
+      } else {
+        document.getElementById('historySearch').value = code;
+      }
+      renderHistory();
+    }
+
+    // ==================== WORK TYPES & DYNAMIC FORM ====================
+    function initWorkTypeCards() {
+      const container = document.getElementById('workTypeCards');
+      container.innerHTML = WORK_TYPES.map(wt => `
+        <button type="button" onclick="selectWorkType
